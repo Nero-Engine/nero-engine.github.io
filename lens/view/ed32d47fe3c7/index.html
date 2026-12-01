@@ -462,7 +462,7 @@ if (SC.life) { try { const mod = await import(SC.life.src || '../_e/life/life1.j
 for (const [id, c] of Object.entries(D.fx || {})) { const f = MAKE[c.type](c); f.obj.visible = false; model.add(f.obj); FX[id] = f; }
 // ---------- extras layer (01-12-2026, All Seasons for John Powers): listing photos and flyer, satellite view, build your own concept. Only when the listing asks (listing.json "extras") ----------
 let XT = null;
-if (D.extras) { try { XT = await (await import(D.extras.src)).init({ THREE, model, part, MATS, BASEP, INFO, SC, D, scene, camera, controls, renderer, canvas, S, R, T, NV, HERO, glowM,
+if (D.extras) { try { XT = await (await import(D.extras.src)).init({ THREE, model, part, MATS, BASEP, INFO, SC, D, scene, camera, controls, renderer, composer, canvas, S, R, T, NV, HERO, glowM,
   goView: (v, d, o) => goView(v, d, o), choose: (h) => choose(h), stopTour: () => stopTour(), stopSpin: () => stopSpin(), hideCard: () => hideCard(), toast: (m) => toast(m), state: () => ({ sel, growOn, nearOn }), setGrow: (on) => setGrow(on) }); } catch (e) { console.warn('extras', e); } }
 const hideFx = () => { for (const f of Object.values(FX)) f.obj.visible = false; };
 const showFx = (ids) => { for (const id of ids || []) FX[id].obj.visible = true; };
@@ -720,7 +720,10 @@ controls.addEventListener('start', () => { resetBtn.hidden = false; });
     if (e.deltaMode !== 0) return false;                                        // lines or pages: a mouse wheel (Firefox)
     if (dy && Math.abs(dy / 4.000244140625 - Math.round(dy / 4.000244140625)) < 1e-6) return false;   // Mac mouse wheel: exact steps of 4.000244
     if (Number.isInteger(dy) && dy >= 50 && !dx) return false;                  // Windows mouse wheel: 100 or 120 a notch
-    return true; };                                                             // smooth, uneven amounts: a trackpad
+    // 01-12-2026: smooth-scrolling mice (Adam's Razer Naga, Magic Mouse, Logitech smooth scroll) send uneven amounts too, so they were read as a
+    // trackpad and the scroll moved the model instead of zooming. A mouse never scrolls sideways, so only a gesture that starts with some sideways
+    // movement counts as a trackpad. A straight up or down swipe zooms, the same as Google Maps.
+    return dx > 0.5; };
   canvas.parentElement.addEventListener('wheel', (e) => { if (e.target !== canvas || !controls.enabled) return;
     const now = performance.now(); if (log.length < 60) log.push([+e.deltaX.toFixed(3), +e.deltaY.toFixed(3), e.deltaMode, e.ctrlKey ? 1 : 0]);
     if (e.ctrlKey) { last = now; return; }                                      // pinch: the browser sends it as zoom
