@@ -64,14 +64,17 @@ export async function init(X) {
   .xbt span { padding:4px 4px 4px 9px; cursor:pointer; } .xbt button { border:0; background:none; color:#fff; font:700 17px/1 sans-serif; width:28px; height:26px; cursor:pointer; padding:0; opacity:.85; }
   .xbt button:hover { opacity:1; color:#ff8a80; } .xbt.sel { border-color:var(--hero); background:var(--hero); color:var(--onhero); } .xbt.sel button { color:var(--onhero); } .xbt.bad { border-color:#ff6b6b; }
   .xbt.bad span { color:#ffd2cf; } .xbt.sel.bad span { color:var(--onhero); }
-  #xsatui { position:fixed; right:12px; top:calc(env(safe-area-inset-top) + 112px); z-index:4; display:none; flex-direction:column; align-items:flex-end; gap:8px; }
+  #xsatui { position:fixed; right:12px; top:calc(env(safe-area-inset-top) + 158px); z-index:4; display:none; flex-direction:column; align-items:flex-end; gap:7px; }
   body.xsat #xsatui { display:flex; }
-  #xnorth { width:44px; height:44px; border-radius:50%; background:rgba(var(--bgc),.72); border:1px solid rgba(var(--lc),.3); position:relative; } #xnorth svg { width:44px; height:44px; }
+  #xnorth { width:38px; height:38px; border-radius:50%; background:rgba(var(--bgc),.72); border:1px solid rgba(var(--lc),.3); position:relative; } #xnorth svg { width:38px; height:38px; }
   #xscale { font:700 12px var(--font), sans-serif; color:#fff; text-shadow:0 1px 3px #000; text-align:right; } #xscale i { display:block; height:6px; border:2px solid #fff; border-top:0; margin:3px 0 0 auto; box-shadow:0 1px 3px rgba(0,0,0,.6); }
   #xsatui a { display:flex; align-items:center; gap:6px; text-decoration:none; color:var(--ink); background:rgba(var(--bgc),.8); border:1px solid rgba(var(--lc),.3); border-radius:18px; padding:7px 11px; font:700 12px var(--font), sans-serif; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
   #xsatui a svg { width:14px; height:14px; } #xsatui .src { max-width:190px; font:500 10.5px/1.3 var(--font), sans-serif; color:#fff; text-shadow:0 1px 3px #000; text-align:right; }
   @media (max-width:760px) { .xhd .k { display:none; } .xstat { font-size:11.5px; gap:0 8px; } }
-  @media (max-width:760px) { #xsatui .src { display:none; } #xsatui { top:calc(env(safe-area-inset-top) + 104px); } }
+  #xsatui .gm { display:none; flex-direction:column; align-items:flex-end; gap:6px; } #xsatui.open .gm { display:flex; }
+  #xsatui .gb { display:flex; align-items:center; gap:5px; border:1px solid rgba(var(--lc),.3); background:rgba(var(--bgc),.8); color:var(--ink); border-radius:18px; padding:7px 11px; font:700 12px var(--font), sans-serif; cursor:pointer; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  #xsatui .gb svg { width:13px; height:13px; transition:transform .2s; } #xsatui.open .gb svg { transform:rotate(180deg); }
+  @media (max-width:760px) { #xsatui .src { display:none; } }
   .xsheet { position:fixed; inset:0; z-index:12; background:var(--bg); display:none; flex-direction:column; }
   .xsheet .hd { display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 10px) 14px 8px; border-bottom:1px solid rgba(var(--lc),.1); }
   .xsheet .hd b { flex:1; font-size:15px; } .xsheet .hd .x { width:44px; height:44px; border:0; background:none; color:var(--ink); font-size:28px; line-height:1; cursor:pointer; }
@@ -240,6 +243,9 @@ export async function init(X) {
     satUI.append(glink('Google Maps', 'https://www.google.com/maps/@?api=1&map_action=map&center=' + ll + '&zoom=18&basemap=satellite', 'google maps'),
       glink('Street View', 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + ll, 'street view'),
       glink('Google Earth 3D', 'https://earth.google.com/web/@' + ll + ',700a,900d,35y,0h,55t,0r', 'google earth')); }
+  // the Google links fold into one small button, so the aerial keeps the screen (Adam 01-12-2026: "they take up all the screen")
+  { const gm = el('div', { className: 'gm' }); [...satUI.querySelectorAll('a')].forEach(a => gm.append(a)); if (gm.children.length) { const gb = el('button', { className: 'gb', type: 'button', innerHTML: '<span>Open in Google</span>' + ICON.less });
+      gb.onclick = (e) => { e.stopPropagation(); satUI.classList.toggle('open'); T('tap', 'satellite google menu'); }; satUI.append(gb, gm); } }
   satUI.append(el('div', { className: 'src', textContent: WD ? 'Aerial: USDA NAIP, July 2017, public domain. Red line: the land for sale, not a survey.' : '' }));
   document.body.append(satUI);
   let maxD0 = controls.maxDistance;
@@ -248,7 +254,7 @@ export async function init(X) {
     if (on) { T('tap', 'satellite on'); X.stopTour(); maxD0 = controls.maxDistance; controls.maxDistance = Math.max(maxD0, (FAR ? FAR.half * 1.6 : WD.half * 2.6) * ws());
       if (mode !== 'build') X.goView({ at: [0, 0, 0], dist: WD.half * 0.75, el: 1.05, az: 0 }, reduced ? 0 : 1.4); }
     else { T('tap', 'satellite off'); controls.maxDistance = maxD0; if (mode !== 'build') X.goView({ at: [0, 0, 0], dist: 420, el: 0.75, az: 0.5, fit: 12 }, reduced ? 0 : 1.2); } }
-  bSat.onclick = () => setSat(!sat.on);
+  bSat.onclick = () => { setSat(!sat.on); satUI.classList.remove('open'); };
   const nr = north.querySelector('#xnr');
   let satK = 0;
   function tickSat() { if (!sat.on) return;
@@ -261,7 +267,7 @@ export async function init(X) {
       if (pa && pb) { const mPer = Math.hypot(t2.x - t.x, t2.z - t.z) / Math.max(1, Math.hypot(pb[0] - pa[0], pb[1] - pa[1]));
         const want = 90 * mPer, nice = [10, 20, 50, 100, 200, 250, 500, 1000, 2000, 5000].reduce((p, c) => Math.abs(c - want) < Math.abs(p - want) ? c : p);
         scaleEl.firstChild.textContent = (nice >= 1000 ? nice / 1000 + ' km' : nice + ' m') + ' · ' + (nice * M2FT >= 1500 ? (nice * M2FT / 5280).toFixed(nice >= 1000 ? 1 : 2) + ' mi' : fmt(nice * M2FT) + ' ft'); scaleEl.lastChild.style.width = (nice / mPer) + 'px'; } }
-    if (mode !== 'build') for (const L of (WD.labels || [])) if (!L.hero) tagAt(L.at[0], LAND + 6, L.at[1], L.t, ''); }
+    if (mode !== 'build' && !mobile) for (const L of (WD.labels || [])) if (!L.hero) tagAt(L.at[0], LAND + 6, L.at[1], L.t, ''); }   // place names only where there is room
 
   // ================= 3. BUILD YOUR OWN CONCEPT =================
   // typical sizes in metres (footprint w x d, height h or floor height fh); an idea of scale only, not a design.
