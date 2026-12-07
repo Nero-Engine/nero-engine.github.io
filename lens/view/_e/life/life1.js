@@ -222,7 +222,9 @@ export async function init(X) {
   // ---------- Sunset switch ----------
   const hemi = scene.children.find(o => o.isHemisphereLight), sd = INFO.sun || [-0.42, 0.16, 0.89];
   const DAY = { sc: sun.color.clone(), si: sun.intensity, sp: sun.position.clone(), hi: hemi ? hemi.intensity : 0, hs: hemi ? hemi.color.clone() : null, hg: hemi ? hemi.groundColor.clone() : null, ex: renderer.toneMappingExposure, en: scene.environmentIntensity, bg: SC.backdrop };
-  const DUSK = { sc: new THREE.Color('#ff8d4d'), si: 2.0, sp: new THREE.Vector3(sd[0] * 1.25, 0.24, sd[2] * 1.25), hi: 0.3, hs: new THREE.Color('#8a90c4'), hg: new THREE.Color('#40281c'), ex: 1.0, en: 0.25, bg: CFG.duskBackdrop || ['#3a2d4d', '#7d4436', '#1b1210'] };
+  // scene.life.dusk (07-12-2026, Perestroika winter night): a listing can swap the sunset light for its own (sun, si, sunY, hemiSky, hemiGround, hi, ex, en); nothing given = the sunset as before
+  const DC = CFG.dusk || {};
+  const DUSK = { sc: new THREE.Color(DC.sun || '#ff8d4d'), si: DC.si ?? 2.0, sp: new THREE.Vector3(sd[0] * 1.25, DC.sunY ?? 0.24, sd[2] * 1.25), hi: DC.hi ?? 0.3, hs: new THREE.Color(DC.hemiSky || '#8a90c4'), hg: new THREE.Color(DC.hemiGround || '#40281c'), ex: DC.ex ?? 1.0, en: DC.en ?? 0.25, bg: CFG.duskBackdrop || ['#3a2d4d', '#7d4436', '#1b1210'] };
   const lampsI = INFO.lamps || [], lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc27a').multiplyScalar(3.2), toneMapped: false, transparent: true, opacity: 0 });
   const lampMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.42, 8, 6), lampM, Math.max(1, lampsI.length)); lampMesh.frustumCulled = false;
   const poolTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,190,120,0.9)'); g.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv); })();
@@ -230,7 +232,8 @@ export async function init(X) {
   const poolMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), poolM, Math.max(1, lampsI.length)); poolMesh.frustumCulled = false; poolMesh.renderOrder = 3;
   { const m4 = new THREE.Matrix4(); lampsI.forEach((p, i) => { lampMesh.setMatrixAt(i, m4.makeTranslation(p[0], p[1], p[2])); poolMesh.setMatrixAt(i, m4.makeTranslation(p[0], LAND + 0.12, p[2])); }); }
   lampMesh.visible = poolMesh.visible = false; root.add(lampMesh, poolMesh);
-  const GLOWS = [['glass', new THREE.Color(1.0, 0.6, 0.28), 1.5], ['pool_water', new THREE.Color(0.2, 0.75, 1.0), 0.9], ['rv_glass', new THREE.Color(1.0, 0.6, 0.28), 1.5]];
+  // scene.life.duskGlows = [[material name, hex, strength], ...] replaces the window glow list (a mining model's glass LID is also called "glass" and must not turn orange)
+  const GLOWS = CFG.duskGlows ? CFG.duskGlows.map(g => [g[0], new THREE.Color(g[1]), g[2]]) : [['glass', new THREE.Color(1.0, 0.6, 0.28), 1.5], ['pool_water', new THREE.Color(0.2, 0.75, 1.0), 0.9], ['rv_glass', new THREE.Color(1.0, 0.6, 0.28), 1.5]];
   const glowMats = MATS.filter(m => GLOWS.some(g => g[0] === m.name)).map(m => ({ m, e0: m.userData.e0.clone(), g: GLOWS.find(g => g[0] === m.name) }));
   let dusk = false, dk = 0;
   const bgCv = scene.background && scene.background.image, bgX = bgCv && bgCv.getContext && bgCv.getContext('2d');
@@ -251,8 +254,11 @@ export async function init(X) {
   const btn = document.createElement('button'); btn.id = 'sunbtn'; btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
   const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/></svg>';
   const DAY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>';
-  const label = () => { btn.innerHTML = dusk ? DAY_SVG + '<span>Daytime</span>' : SUN_SVG + '<span>Sunset</span>'; btn.classList.toggle('on', dusk); btn.setAttribute('aria-pressed', dusk); btn.setAttribute('aria-label', dusk ? 'Back to daytime' : 'Show the park at sunset'); };
-  label(); btn.onclick = () => { dusk = !dusk; label(); if (NV.beacon) NV.beacon('tap', dusk ? 'sunset' : 'daytime'); }; (tb && tb.parentNode ? tb.parentNode : document.body).insertBefore(btn, tb ? tb.nextSibling : null);   // Sunset presses tracked per recipient (Adam 14-11-2026)
+  // scene.life.duskLabel (07-12-2026): "Night" gives a moon button with that word (Perestroika); the tracking word follows it
+  const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
+  const DL = CFG.duskLabel || 'Sunset', DICON = CFG.duskLabel ? MOON_SVG : SUN_SVG, DTRACK = DL.toLowerCase();
+  const label = () => { btn.innerHTML = dusk ? DAY_SVG + '<span>Daytime</span>' : DICON + '<span>' + DL + '</span>'; btn.classList.toggle('on', dusk); btn.setAttribute('aria-pressed', dusk); btn.setAttribute('aria-label', dusk ? 'Back to daytime' : (CFG.duskAria || 'Show the park at sunset')); };
+  label(); btn.onclick = () => { dusk = !dusk; label(); if (NV.beacon) NV.beacon('tap', dusk ? DTRACK : 'daytime'); }; (tb && tb.parentNode ? tb.parentNode : document.body).insertBefore(btn, tb ? tb.nextSibling : null);   // Sunset presses tracked per recipient (Adam 14-11-2026)
   window.__sunset = (on) => { dusk = on == null ? !dusk : !!on; label(); if (reduced) dk = dusk ? 1 : 0; };
 
   // ---------- Room to grow: the lawn builds itself, out of light ----------
