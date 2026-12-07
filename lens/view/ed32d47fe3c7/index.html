@@ -341,9 +341,11 @@ const sun = new THREE.DirectionalLight(0xfff1e0, 2.6); sun.position.set(-0.6, 1.
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -0.34, right: 0.34, top: 0.34, bottom: -0.34, near: 0.1, far: 3 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.002;
 scene.add(sun); scene.add(new THREE.HemisphereLight(new THREE.Color(SC.hemi[0]), new THREE.Color(SC.hemi[1]), 0.55));
 
-const composer = new EffectComposer(renderer);
+// scene.msaa (07-12-2026, Perestroika: thin glowing lines crawled and sparkled while orbiting): the glow pass draws into its own picture, which the renderer's
+// antialias never reaches, so a listing can ask for a smoothed one (e.g. 4). scene.bloom = {strength, radius, threshold} overrides the glow amount. Nothing given = as before.
+const composer = SC.msaa ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: SC.msaa })) : new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.8, 0.45, 1.25); composer.addPass(bloom);
+const BL = SC.bloom || {}, bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), BL.strength ?? 0.8, BL.radius ?? 0.45, BL.threshold ?? 1.25); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 const lbar = document.getElementById('lbar');
@@ -379,7 +381,7 @@ const V = (a, dy = 0) => new THREE.Vector3(a[0], a[1] + dy, a[2]);
 // scene.glowHex tints every glow (default the hero colour); scene.dayGlow (0..1) dims every glow by day and brings it back to full at sunset
 const GLOWC = new THREE.Color(SC.glowHex || D.theme.hero), GLOWMATS = [];
 const glowM = (k = 3, extra) => { const m = new THREE.MeshBasicMaterial(Object.assign({ color: GLOWC.clone().multiplyScalar(k), toneMapped: false, transparent: true, opacity: 0, depthWrite: false }, extra)); m.userData.gc = m.color.clone(); GLOWMATS.push(m); return m; };
-let DAYF = 1; const BLOOM0 = 0.8;
+let DAYF = 1; const BLOOM0 = BL.strength ?? 0.8;
 
 // ---------- places: where things are, read from the model's own notes (model_info.json) ----------
 // a place can be [x, y, z], {info: key}, {anchor: name, at: 'ctr' | 'top'}, {mid: [anchorA, anchorB]}, {mean: [listKey, [indexes]]} or {fx: effectId}
@@ -458,7 +460,7 @@ const MAKE = {
 };
 // ---------- life layer (moving pieces, sunset, build animation): only when the listing asks for it (scene.life) ----------
 let LIFE = null;
-if (SC.life) { try { const mod = await import(SC.life.src || '../_e/life/life1.js?v=ed4d699590'); LIFE = await mod.init({ THREE, goView, model, part, MATS, INFO, SC, D, GROW, scene, sun, renderer, camera, controls, NV, HERO, glowM, GLOWMATS }); Object.assign(MAKE, LIFE.fx || {}); } catch (e) { console.warn('life layer', e); } }
+if (SC.life) { try { const mod = await import(SC.life.src || '../_e/life/life1.js?v=ed4d699590'); LIFE = await mod.init({ THREE, goView, model, part, MATS, INFO, SC, D, GROW, scene, sun, renderer, camera, controls, NV, HERO, glowM, GLOWMATS, bloom }); Object.assign(MAKE, LIFE.fx || {}); } catch (e) { console.warn('life layer', e); } }
 for (const [id, c] of Object.entries(D.fx || {})) { const f = MAKE[c.type](c); f.obj.visible = false; model.add(f.obj); FX[id] = f; }
 // ---------- extras layer (01-12-2026, All Seasons for John Powers): listing photos and flyer, satellite view, build your own concept. Only when the listing asks (listing.json "extras") ----------
 let XT = null;
