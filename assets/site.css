@@ -723,3 +723,49 @@ body[data-chat] .wa svg{width:27px;height:27px}
 .lval.l3{grid-template-columns:repeat(3,1fr)}
 @media (max-width:1080px){.lval.l3{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.lval.l3{grid-template-columns:1fr}}
+
+/* Nero Lens page, rebuilt 21-12-2026 */
+.lhero-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}
+.lhero-bg video.on{opacity:1}
+.lhero-v .lhero-bg::after{z-index:1}
+.lfilms{display:grid;gap:clamp(48px,7vw,88px)}
+.lfilm figure,.lvid{margin:0;border-radius:var(--r);overflow:hidden;background:#02040c;border:1px solid var(--line)}
+.lfilm video,.lvid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#02040c}
+.lfilm-t{display:grid;grid-template-columns:1fr 1.3fr;gap:12px 48px;margin-top:24px}
+.lfilm-t .k{font-size:13px;font-weight:700;color:var(--red2);letter-spacing:.1em}
+.lfilm-t h3{font-size:clamp(24px,2.6vw,34px);margin-top:8px}
+.lfilm-t p{color:var(--mute)}.lfilm-t .len{color:var(--text)}
+.lmodels{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lmodels a{position:relative;display:block;border-radius:var(--r);overflow:hidden;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;transition:border-color .2s}
+.lmodels a:hover,.lmodels a:focus-visible{border-color:var(--red)}
+.lmodels img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.lmodels span{display:block;padding:20px 24px;color:var(--mute);font-size:16px}
+.lmodels b{display:block;color:var(--text);font-size:20px}
+.lmodels i{position:absolute;right:24px;bottom:32px;font-style:normal;font-weight:700;color:var(--red2)}
+.lrev{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);padding:clamp(28px,5vw,56px)}
+.lrev blockquote{margin:22px 0;font:italic 400 clamp(32px,4.2vw,54px)/1.12 var(--serif)}
+.lrev blockquote::before{content:"\201C"}.lrev blockquote::after{content:"\201D"}
+.lrev .who{color:var(--mute);font-size:15px}.lrev .who b{color:var(--text)}
+.lrev-n p{color:var(--mute)}.lrev dl{margin:14px 0 0;display:grid}
+.lrev dl div{display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.lrev dt{font-size:30px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}.lrev dd{margin:0;color:var(--mute)}
+.lwho h3{margin-top:0}
+@media (max-width:860px){.lfilm-t,.lmodels,.lrev{grid-template-columns:1fr}.lrev{gap:28px}}
+@media (max-width:480px){.lmodels i{position:static;display:block;padding:0 24px 20px}.lmodels span{padding-bottom:8px}}
+
+@media (max-width:640px){.lend .btn{white-space:normal;max-width:100%;text-align:center}}
+
+/* ---------- Nero Lens own look, 21-12-2026: midnight blue, white and gold (from the original film) ---------- */
+.t-lens{--bg:#050a18;--bg2:#081022;--panel:#0b1429;--panel2:#101b36;--line:rgba(148,182,255,.13);--line2:rgba(148,182,255,.24);--text:#f5f7fc;--mute:#aab6cf;--dim:#8593b0;--red:#f2bd62;--red2:#ffd27f;--redglow:rgba(242,189,98,.32)}
+.t-lens .btn-red{color:#171003}
+.t-lens .nav.scrolled{background:rgba(5,10,24,.78)}
+.t-lens .lhero-bg::after{background:linear-gradient(90deg,rgba(5,10,24,.92) 0%,rgba(5,10,24,.58) 45%,rgba(5,10,24,.08) 100%),linear-gradient(to bottom,rgba(5,10,24,.55) 0%,transparent 30%,transparent 70%,var(--bg) 100%)}
+.t-lens .lhero .lead{color:#d6deee}
+.t-lens .phero::before{background:radial-gradient(circle,rgba(64,120,255,.2),transparent 62%)}
+.t-lens .f input:focus,.t-lens .f select:focus,.t-lens .f textarea:focus{box-shadow:0 0 0 4px rgba(242,189,98,.18)}
+.t-lens .faq details[open] summary i{color:#171003}
+.t-lens .lq .k{display:block;font-size:32px;line-height:1.1;margin-bottom:12px}
+.t-lens .mini-steps h3:first-child{margin-top:0}
+.lw{font-weight:700;font-size:23px;letter-spacing:-.03em}.lw em{font:italic 400 1.2em/1 var(--serif);color:#f2bd62;letter-spacing:-.01em}
+@media (max-width:1040px){.t-lens .nav-links{gap:22px}}
+.lmodels.one{grid-template-columns:1fr}

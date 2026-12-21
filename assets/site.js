@@ -122,3 +122,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="mailto:
 
 /* Copy buttons: <button data-copy="text"> (Nero Work connector link, 12-11-2026) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.getAttribute('data-copy'),o=b.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied'}).catch(()=>{b.textContent='Select and copy'});setTimeout(()=>{b.textContent=o},2000)});
+
+/* lens-hero loop: background film, wide screens only, never with reduced motion or data saver */
+(function(){var v=document.querySelector('.lhero-bg video[data-src]');if(!v||innerWidth<=700||matchMedia('(prefers-reduced-motion:reduce)').matches||(navigator.connection&&navigator.connection.saveData))return;
+addEventListener('load',function(){v.src=v.dataset.src;v.addEventListener('playing',function(){v.classList.add('on')},{once:true});var p=v.play();if(p)p.catch(function(){})})})();

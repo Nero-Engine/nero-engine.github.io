@@ -2,11 +2,11 @@
 
 Nero Engine Group Ltd (company 16521432) runs four separate services.
 
-## Nero Lens, for business brokers (https://neroengine.com/lens)
-Nero Lens turns a business-for-sale listing into a short data film, made only from public data (population and drive times, reviews, published prices, visitor numbers, search demand), in the broker's own colours and logo. The pack is the film, a vertical version, a 30-second ad and a Buyer Data Sheet, delivered within 48 hours. It helps brokers sell listings faster and win more instructions. Never trading figures. UK and US brokers.
-- What the broker sends: the link to the listing. A brochure, photos or anything the broker most wants buyers to know are optional.
-- What comes back, within 48 hours: the data film, a vertical version, a 30-second ad and a Buyer Data Sheet, in the broker's own colours. Nothing goes anywhere until the broker approves it.
-- Data: public sources only, with every number's source on screen and in the Buyer Data Sheet. Never turnover, profit or any trading figures. Confidential listings are left unnamed.
+## Nero Lens, data films and 3D models (https://neroengine.com/lens)
+Nero Lens turns a property or a mining project into a data film and a live 3D model, built from public data, in the client's own colours and logo. For brokers and realtors, RV parks, campgrounds, marinas, hotels, lodges, investment sponsors and mining companies. Never profit or income figures.
+- What the client sends: a link to the listing or project. A brochure, site plan, technical report or drone photos are optional.
+- What comes back: the film, a live 3D model on its own page, a vertical cut and an original song cleared for commercial use. Nothing goes out until the client approves it.
+- Full films to watch: Plum Point Lodge (New York) and Lex's Landing (Oregon), all on the Nero Lens page.
 - [Nero Lens](https://neroengine.com/lens)
 - [Nero Lens FAQ](https://neroengine.com/lens-faq)
 - [Contact Nero Lens](https://neroengine.com/lens-contact)

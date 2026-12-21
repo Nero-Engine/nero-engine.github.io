@@ -22,6 +22,9 @@
   .grid.hero > .card:first-child { grid-column: 1 / -1; }
   .grid.hero > .card:first-child h2 { font-size: 32px; }
   .grid.hero > .card:first-child ul.f li { font-size: 18px; }
+  .grid.full { grid-template-columns: 1fr; }   /* 21-12-2026 (Adam: 'Should be the same size'): every project marked hero, every film full width */
+  .grid.full > .card h2 { font-size: 32px; }
+  .grid.full > .card ul.f li { font-size: 18px; }
   .card { background: #0d1016; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
   .card video { width: 100%; display: block; aspect-ratio: 16 / 9; background: #000; border-bottom: 3px solid var(--acc); }
   .body { padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
