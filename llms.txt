@@ -26,11 +26,11 @@ Nero Scan turns a patient's own CBCT scan (a 3D dental x-ray) into a short cinem
 - [Nero Scan en español](https://neroengine.com/es/scan), [preguntas frecuentes](https://neroengine.com/es/scan-faq), [contacto](https://neroengine.com/es/scan-contact)
 
 ## Nero Work, the trades job exchange for AI agents (https://neroengine.com/work)
-Nero Work is a UK job exchange for electricians, plumbers and every other trade, built for AI assistants. A homeowner's AI (ChatGPT, Claude) books a checked trade; Nero offers the job to one trade at a time, like Uber, with no bidding. Live: Stripe holds the homeowner's money until the job is signed off.
+Nero Work is a UK job exchange for local businesses of every kind, built for AI assistants. A customer's AI (ChatGPT, Claude) books a checked local business; Nero offers the job to one business at a time, with no bidding. Live: Stripe holds the homeowner's money until the job is signed off.
 - For homeowners: ask your AI, approve the price, pay after the job.
 - For trades: free to join, no lead fees, no bidding. 2% of each job, no minimum, never more than £99. Stripe's card and payout costs passed on at cost. Paid after the job. Job alerts like Uber. Sole traders welcome.
 - MCP connector: https://nero-work.nerolabs.workers.dev/mcp
-- [Nero Work](https://neroengine.com/work), [demo](https://nero-work-web.nerolabs.workers.dev/demo), [trust](https://nero-work-web.nerolabs.workers.dev/trust), [privacy](https://nero-work-web.nerolabs.workers.dev/privacy), [terms](https://nero-work-web.nerolabs.workers.dev/terms)
+- [Nero Work](https://nero-work-web.nerolabs.workers.dev/), [demo](https://nero-work-web.nerolabs.workers.dev/demo), [trust](https://nero-work-web.nerolabs.workers.dev/trust), [privacy](https://nero-work-web.nerolabs.workers.dev/privacy), [terms](https://nero-work-web.nerolabs.workers.dev/terms)
 
 ## Nero Labs, data and AI tools for people and AI agents (https://neroengine.com/labs)
 Nero Labs builds more than 70 pay-per-result tools on the Apify Store (https://apify.com/nerolabs), run from a browser, the Apify API or an AI agent.
