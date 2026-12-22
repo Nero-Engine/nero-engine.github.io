@@ -8,18 +8,26 @@ const track=(ev,p)=>{try{window.fbq&&fbq('track',ev,p||{})}catch(_){}try{window.
 const nav=$('#nav'),mbar=$('#mbar');
 const onS=()=>{const y=scrollY;nav&&nav.classList.toggle('scrolled',y>20);mbar&&mbar.classList.toggle('show',y>innerHeight*.9)};
 addEventListener('scroll',onS,{passive:true});onS();
-const burger=$('#burger');
-if(burger)burger.addEventListener('click',()=>{const o=document.body.classList.toggle('menu-open');burger.setAttribute('aria-expanded',o)});
-$$('.mnav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('menu-open')));
+const menu=$('.nav .menu');
+if(menu){$$('.mnav a').forEach(a=>a.addEventListener('click',()=>menu.open=false));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstElementChild.focus()}});
+  document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false})}
+
+// the moving picture beside a page's first words: never with reduced motion or data saver, only while it is on screen, and it can be stopped
+const ov=$('.obj video[data-src]');
+if(ov&&!RM&&!(navigator.connection&&navigator.connection.saveData))addEventListener('load',()=>{
+  const b=document.createElement('button');b.type='button';b.className='pz';const es=document.documentElement.lang==='es';let off=false;
+  const say=()=>{b.textContent=off?(es?'Mover':'Play'):(es?'Pausa':'Pause')};say();
+  ov.src=ov.dataset.src;ov.addEventListener('playing',()=>{ov.classList.add('on');if(!b.isConnected)ov.parentNode.append(b)},{once:true});
+  const go=()=>{const p=ov.play();p&&p.catch(()=>{})};
+  b.addEventListener('click',()=>{off=!off;say();off?ov.pause():go()});
+  new IntersectionObserver(([e])=>{e.isIntersecting&&!off?go():ov.pause()},{threshold:.15}).observe(ov)});
 
 // reveals + counters
 const count=el=>{const t=+el.dataset.count,d=1400,s=performance.now();if(RM){el.textContent=fmt(t);return}
   const f=now=>{const p=Math.min((now-s)/d,1),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(t*e));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
 $$('.rv').forEach(el=>io.observe(el));
-
-// spotlight on cards
-if(matchMedia('(hover:hover)').matches)$$('.card,.spot').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',(e.clientX-r.left)+'px');c.style.setProperty('--y',(e.clientY-r.top)+'px')}));
 
 // living waveforms
 $$('.wave i,.mini-wave i,.quote-bub .bars i').forEach(b=>{b.style.animationDelay=(-Math.random()*1.2).toFixed(2)+'s';b.style.animationDuration=(.7+Math.random()*.8).toFixed(2)+'s'});
@@ -56,7 +64,8 @@ if(jv&&mc){
 // before / after sliders
 $$('.ba').forEach(b=>{const r=b.querySelector('input');const set=()=>b.style.setProperty('--ba',r.value+'%');r.addEventListener('input',set);set()});
 
-// click-to-play YouTube (nothing loads until tapped)
+// click-to-play YouTube (nothing loads until tapped), from the keyboard too
+$$('.yt').forEach(y=>y.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();y.click()}}));
 $$('.yt').forEach(y=>y.addEventListener('click',()=>{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+y.dataset.id+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=y.getAttribute('aria-label')||'Video';y.replaceChildren(f);y.classList.add('playing')},{once:true}));
 
 // forms -> HighLevel
