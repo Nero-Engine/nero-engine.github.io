@@ -769,3 +769,15 @@ body[data-chat] .wa svg{width:27px;height:27px}
 .lw{font-weight:700;font-size:23px;letter-spacing:-.03em}.lw em{font:italic 400 1.2em/1 var(--serif);color:#f2bd62;letter-spacing:-.01em}
 @media (max-width:1040px){.t-lens .nav-links{gap:22px}}
 .lmodels.one{grid-template-columns:1fr}
+
+/* The way back to Nero Engine: the first line of every page (22-12-2026). The same bar sits on the Nero Work site. */
+.ne-bar{border-bottom:1px solid #232325;color:#a2a2a8;font-size:14px;line-height:1}
+.ne-bar>div{width:min(1240px,100% - 48px);margin-inline:auto;display:flex;justify-content:space-between;align-items:center}
+.ne-bar a,.ne-home{display:inline-flex;align-items:center;min-height:44px;transition:color .2s}
+.ne-bar a:hover,.ne-bar [aria-current]{color:#f2f2f3}
+.ne-home{color:#f2f2f3;font-weight:500;padding-right:12px}
+.ne-home i{color:#f6b73c;font-style:normal;margin-right:9px;transition:translate .2s}
+.ne-home:hover i{translate:-3px 0}
+.ne-fam{display:flex;gap:28px}
+@media(max-width:760px){.ne-fam{display:none}.ne-bar>div{width:calc(100% - 40px)}}
+.mnav{inset:119px 0 0}.phero{padding-top:clamp(180px,18vw,230px)}.nf,.lhero,.hero,.go-hero{padding-top:170px}
