@@ -30,7 +30,9 @@
   try { if (qs.get('me') === '1') localStorage.setItem('nvme', '1'); if (qs.get('me') === '0') localStorage.removeItem('nvme'); if (localStorage.getItem('nvme') === '1' && R !== 'phonetest') R = 'adam'; } catch (err) {}
   R = R || 'none';
   var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  var off = false; try { off = localStorage.getItem('nvoff') === '1'; } catch (err) {}   // "Stop recording my visits" on the privacy page
   function beacon(e, x) {
+    if (off) return;
     try {
       var s = JSON.stringify({ l: C.id, r: R, e: e, x: String(x == null ? '' : x).slice(0, 80) });
       if (!(navigator.sendBeacon && navigator.sendBeacon(T, s))) fetch(T, { method: 'POST', body: s, keepalive: true });
@@ -50,6 +52,7 @@
   }
   addEventListener('error', function (e) {
     var t = e.target;
+    if ((t === window || !t) && !e.filename && /^script error/i.test(e.message || '')) return;   // code that a phone app puts into the page, never ours (22-12-2026)
     if (t && t !== window && t.tagName === 'SCRIPT') return fail('script did not load: ' + (t.src || '').split('/').pop());
     if (t === window || !t || !t.tagName) fail(e.message || 'script error');
   }, true);
@@ -260,7 +263,7 @@
     <button id="glass" aria-pressed="false" hidden><span><small id="glassk">GROUND</small><span id="glasst">See through</span></span><span class="sw"></span></button>
     <button id="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>View on your desk</button>
   </div>
-  <div id="legal">Illustrative model made from public data. Not to scale, not a survey.<span class="extra"> Preview prepared for California Outdoor Properties. · <a href="../_e/legal/privacy.html" target="_blank" rel="noopener">Privacy</a></span></div>
+  <div id="legal">Illustrative model made from public data. Not to scale, not a survey.<span class="extra"> Preview prepared for California Outdoor Properties. · <a href="../_e/legal/privacy.html" target="_blank" rel="noopener">Privacy: visits are recorded. Details and opt out</a></span></div>
 </div>
 <div id="arcard" role="dialog" aria-modal="true" aria-labelledby="arh"><div class="in">
   <h3 id="arh">Put The Lodge at Two Moons on your desk</h3>

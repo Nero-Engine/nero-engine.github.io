@@ -21,6 +21,8 @@
   .frame { border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 18px 60px rgba(0,0,0,.6); border-top: 3px solid var(--acc); }
   video { width: 100%; display: block; aspect-ratio: 16 / 9; background: #000; }
   .by { font-size: 12px; color: #6c7380; margin-top: 18px; }
+  .pv { font-size: 12px; color: #7d8491; margin-top: 8px; line-height: 1.5; }
+  .pv a { color: inherit; }
 </style>
 </head>
 <body>
@@ -31,6 +33,7 @@
   <div class="frame"><video id="v" src="reel.mp4" poster="poster.jpg" controls playsinline preload="metadata"></video></div>
   <p style="margin-top:18px">Questions or a property in mind? Reply to the email this link came in.</p>
   <div class="by">Nero Lens, a trading name of Nero Engine Group Ltd, London. Scenes shown are from earlier films.</div>
+  <div class="pv">Privacy: we record visits to this page, including rough location and how much is watched. <a href="/privacy-policy#film-links" target="_blank" rel="noopener">Details and opt out</a>.</div>
 </main>
 <script>
 (function () {
@@ -40,21 +43,45 @@
   try { if (qs.get("me") === "1") localStorage.setItem("nvme", "1"); if (localStorage.getItem("nvme") === "1") r = "adam"; } catch (e) {}
   r = r || OWN;
   var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-  function send(e, x) { try { var s = JSON.stringify({ l: L, r: r, e: e, x: String(x == null ? "" : x).slice(0, 80) });
+  var off = false; try { off = localStorage.getItem("nvoff") === "1"; } catch (e) {}   // "Stop recording my visits" on the privacy page
+  function send(e, x) { if (off) return; try { var s = JSON.stringify({ l: L, r: r, e: e, x: String(x == null ? "" : x).slice(0, 80) });
     if (!(navigator.sendBeacon && navigator.sendBeacon(T, s))) fetch(T, { method: "POST", body: s, keepalive: true, mode: "no-cors" }); } catch (err) {} }
   function once(w) { if (!done[w]) { done[w] = 1; send("tap", w); } }
+  function film(v, n) {
+    var sum = [], last = null, told = -99, stops = 0, jumps = 0, redo = {}, B = 10;
+    function mm(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+    v.addEventListener("timeupdate", function () { var t = v.currentTime, d = last == null ? 0 : t - last;
+      if (d > 0 && d < 1.5) { var b = Math.floor(last / B), c = Math.floor(t / B); sum[b] = (sum[b] || 0) + d; if (c !== b && (sum[c] || 0) < 5) replays(); }
+      else if (d > 8 && last > 1 && jumps < 3) { jumps++; send("tap", "jumped from " + mm(last) + " to " + mm(t) + " in " + n); }
+      last = t; });
+    // a part played twice is sent when they move on from it, so only ONE note goes out as the page closes (a browser can drop the second)
+    function replays() { if (!v.duration) return; var i, from = -1;
+      for (i = 0; i <= Math.ceil(v.duration / B); i++) { var len = Math.min(B, v.duration - i * B), again = len > 2 && (sum[i] || 0) >= 1.5 * len;
+        if (again && from < 0) from = i;
+        if (!again && from >= 0) { var w = "replayed " + mm(from * B) + " to " + mm(Math.min(i * B, v.duration)) + " of " + n; if (!redo[w]) { redo[w] = 1; send("tap", w); } from = -1; } } }
+    function report() { if (!v.duration || last == null) return; var all = 0, i;
+      for (i = 0; i < sum.length; i++) all += sum[i] || 0;
+      if (all < 3) return;
+      if (stops < 4 && Math.abs(v.currentTime - told) >= 5 && v.currentTime < v.duration * 0.97) { stops++; told = v.currentTime; send("tap", "stopped at " + mm(told) + " of " + n); } }
+    ["seeking", "pause", "ended"].forEach(function (k) { v.addEventListener(k, replays); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") report(); });
+    window.addEventListener("pagehide", report);
+  }
   send("open", "reel page on " + (mobile ? "phone" : "computer"));
   var v = document.getElementById("v"), marks = {};
   v.addEventListener("play", function () { once("played the reel"); });
   v.addEventListener("timeupdate", function () { if (!v.duration) return; var pc = v.currentTime / v.duration;
     [25, 50, 75].forEach(function (m) { if (pc >= m / 100 && !marks[m]) { marks[m] = 1; send("tap", "watched " + m + "% of the reel"); } }); });
   v.addEventListener("ended", function () { once("watched all of the reel"); });
+  film(v, "the reel");
   v.addEventListener("webkitbeginfullscreen", function () { once("full screen"); });
   document.addEventListener("fullscreenchange", function () { if (document.fullscreenElement) once("full screen"); });
   var shown = 0, last = Date.now(), sent = 0;
   setInterval(function () { var now = Date.now(); if (!document.hidden) shown += now - last; last = now;
     var s = Math.round(shown / 1000); if (s - sent >= 10) { sent = s; send("time", s); } }, 2000);
-  window.addEventListener("error", function (ev) { if (!done.err) { done.err = 1; send("err", "reel page: " + (ev.message || "error")); } });
+  window.addEventListener("error", function (ev) {
+    if (!ev.filename && /^script error/i.test(ev.message || "")) return;   // code that a phone app puts into the page, never ours (22-12-2026)
+    if (!done.err) { done.err = 1; send("err", "reel page: " + (ev.message || "error")); } });
 })();
 </script>
 </body>

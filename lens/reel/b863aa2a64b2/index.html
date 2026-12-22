@@ -46,6 +46,8 @@
   .note p { color: #d7dbe2; margin: 0 0 11px; line-height: 1.6; font-size: 17.5px; }
   .close { margin: 32px 0 0; font-size: 19px; color: #fff; max-width: 760px; line-height: 1.6; }
   .by { font-size: 13.5px; color: #868d99; margin-top: 26px; line-height: 1.6; max-width: 820px; }
+  .pv { font-size: 12.5px; color: #7d8491; margin-top: 8px; line-height: 1.5; max-width: 820px; }
+  .pv a { color: inherit; }
 
   html { background: #07090d; }
   .deliver { display: block; }
@@ -68,15 +70,10 @@
   <h1>Plum Point Lodge, the finished film</h1>
   <div class="deliver"><div class="film"><video data-n="Plum Point Lodge film" src="film1.mp4" poster="poster1.jpg" controls playsinline preload="metadata"></video></div><div class="acts"><a class="b b1" href="https://nero-films.nerolabs.workers.dev/r/reels/muroff-plum-point-lodge-film-v4-1080p-37043e06.mp4" rel="noopener" data-t="downloaded Plum Point Lodge full film"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download the full film <span class="sz">235 MB, 1080p</span></a></div></div>
   <p class="lead">Watch it here in full 1080p, or download the full quality file for the listing, your website or your socials.</p>
-  <div class="what" style="display:none">
-    <div class="w"><b>A data film</b><span>About 90 seconds, built only from the company's own news releases and free government data. Plays on any phone.</span></div>
-    <div class="w"><b>A 3D model to explore</b><span>See-through ground, every published drill hole at its real angle, lit by its grade. Spin it with a finger.</span></div>
-    <div class="w"><b>On your desk</b><span>Tap View on your desk on a phone and the drill holes sit on the table in front of you, through the camera.</span></div>
-    <div class="w"><b>Private, tracked links</b><span>Each investor gets their own link, so you can see who opened it and how long they watched.</span></div>
-  </div>
   
   <p class="close">Any changes, just reply to the email this link came in.</p>
   <div class="by">Made for Muroff Hospitality Group by Nero Lens, a trading name of Nero Engine Group Ltd, London, from public records and the offering memorandum. Room to grow ideas are ideas only, subject to Town of Milo approvals.</div>
+  <div class="pv">Privacy: we record visits to this page, including rough location and how much is watched. <a href="/privacy-policy#film-links" target="_blank" rel="noopener">Details and opt out</a>.</div>
 </main>
 <script>
 (function () {
@@ -85,20 +82,44 @@
   try { if (qs.get("me") === "1") localStorage.setItem("nvme", "1"); if (localStorage.getItem("nvme") === "1") r = "adam"; } catch (e) {}
   r = r || OWN;
   var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-  function send(e, x) { try { var s = JSON.stringify({ l: L, r: r, e: e, x: String(x == null ? "" : x).slice(0, 80) });
+  var off = false; try { off = localStorage.getItem("nvoff") === "1"; } catch (e) {}   // "Stop recording my visits" on the privacy page
+  function send(e, x) { if (off) return; try { var s = JSON.stringify({ l: L, r: r, e: e, x: String(x == null ? "" : x).slice(0, 80) });
     if (!(navigator.sendBeacon && navigator.sendBeacon(T, s))) fetch(T, { method: "POST", body: s, keepalive: true, mode: "no-cors" }); } catch (err) {} }
   function once(w) { if (!done[w]) { done[w] = 1; send("tap", w); } }
+  function film(v, n) {
+    var sum = [], last = null, told = -99, stops = 0, jumps = 0, redo = {}, B = 10;
+    function mm(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+    v.addEventListener("timeupdate", function () { var t = v.currentTime, d = last == null ? 0 : t - last;
+      if (d > 0 && d < 1.5) { var b = Math.floor(last / B), c = Math.floor(t / B); sum[b] = (sum[b] || 0) + d; if (c !== b && (sum[c] || 0) < 5) replays(); }
+      else if (d > 8 && last > 1 && jumps < 3) { jumps++; send("tap", "jumped from " + mm(last) + " to " + mm(t) + " in " + n); }
+      last = t; });
+    // a part played twice is sent when they move on from it, so only ONE note goes out as the page closes (a browser can drop the second)
+    function replays() { if (!v.duration) return; var i, from = -1;
+      for (i = 0; i <= Math.ceil(v.duration / B); i++) { var len = Math.min(B, v.duration - i * B), again = len > 2 && (sum[i] || 0) >= 1.5 * len;
+        if (again && from < 0) from = i;
+        if (!again && from >= 0) { var w = "replayed " + mm(from * B) + " to " + mm(Math.min(i * B, v.duration)) + " of " + n; if (!redo[w]) { redo[w] = 1; send("tap", w); } from = -1; } } }
+    function report() { if (!v.duration || last == null) return; var all = 0, i;
+      for (i = 0; i < sum.length; i++) all += sum[i] || 0;
+      if (all < 3) return;
+      if (stops < 4 && Math.abs(v.currentTime - told) >= 5 && v.currentTime < v.duration * 0.97) { stops++; told = v.currentTime; send("tap", "stopped at " + mm(told) + " of " + n); } }
+    ["seeking", "pause", "ended"].forEach(function (k) { v.addEventListener(k, replays); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") report(); });
+    window.addEventListener("pagehide", report);
+  }
   send("open", "pack page on " + (mobile ? "phone" : "computer"));
   document.querySelectorAll("video[data-n]").forEach(function (v) { var n = v.getAttribute("data-n"), marks = {};
     v.addEventListener("play", function () { once("played " + n); });
     v.addEventListener("timeupdate", function () { if (!v.duration) return; var pc = v.currentTime / v.duration;
       [50, 90].forEach(function (m) { if (pc >= m / 100 && !marks[m]) { marks[m] = 1; send("tap", "watched " + m + "% of " + n); } }); });
+    film(v, n);
     v.addEventListener("play", function () { document.querySelectorAll("video[data-n]").forEach(function (o) { if (o !== v) o.pause(); }); }); });
   document.querySelectorAll("a[data-t]").forEach(function (a) { a.addEventListener("click", function () { once(a.getAttribute("data-t")); }); });
   var shown = 0, last = Date.now(), sent = 0;
   setInterval(function () { var now = Date.now(); if (!document.hidden) shown += now - last; last = now;
     var s = Math.round(shown / 1000); if (s - sent >= 10) { sent = s; send("time", s); } }, 2000);
-  window.addEventListener("error", function (ev) { if (!done.err) { done.err = 1; send("err", "pack page: " + (ev.message || "error")); } });
+  window.addEventListener("error", function (ev) {
+    if (!ev.filename && /^script error/i.test(ev.message || "")) return;   // code that a phone app puts into the page, never ours (22-12-2026)
+    if (!done.err) { done.err = 1; send("err", "pack page: " + (ev.message || "error")); } });
 })();
 </script>
 </body>
