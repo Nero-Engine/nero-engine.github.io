@@ -95,7 +95,7 @@ h1 .em,h2 .em{font-size:1.07em;line-height:1}
 .ne-fam{display:flex;gap:28px}
 .nav>.wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:78px}
 .logo{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:600;font-size:18px;letter-spacing:-.01em;white-space:nowrap}
-.logo svg{width:32px;height:32px;flex:none}
+.logo .mk{width:40px;height:40px;flex:none}
 .nav-links{display:flex;gap:clamp(18px,2.4vw,34px);font-size:15px;color:var(--dim)}
 .nav-links a{display:flex;align-items:center;min-height:44px;white-space:nowrap;transition:color .2s}.nav-links a:hover,.nav-links [aria-current=page]{color:var(--text)}
 .nav-right{display:flex;gap:12px;align-items:center}
