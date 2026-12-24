@@ -30,7 +30,7 @@ Nero Work is a UK job exchange for local businesses of every kind, built for AI 
 - For homeowners: ask your AI, approve the price, pay after the job.
 - For trades: free to join, no lead fees, no bidding. 2% of each job, no minimum, never more than £99. Stripe's card and payout costs passed on at cost. Paid after the job. Job alerts like Uber. Sole traders welcome.
 - MCP connector: https://nero-work.nerolabs.workers.dev/mcp
-- [Nero Work](https://nero-work-web.nerolabs.workers.dev/), [demo](https://nero-work-web.nerolabs.workers.dev/demo), [trust](https://nero-work-web.nerolabs.workers.dev/trust), [privacy](https://nero-work-web.nerolabs.workers.dev/privacy), [terms](https://nero-work-web.nerolabs.workers.dev/terms)
+- [Nero Work](https://neroengine.com/work), [demo](https://neroengine.com/work/demo), [trust](https://neroengine.com/work/trust), [privacy](https://neroengine.com/work/privacy), [terms](https://neroengine.com/work/terms)
 
 ## Nero Labs, data and AI tools for people and AI agents (https://neroengine.com/labs)
 Nero Labs builds more than 70 pay-per-result tools on the Apify Store (https://apify.com/nerolabs), run from a browser, the Apify API or an AI agent.

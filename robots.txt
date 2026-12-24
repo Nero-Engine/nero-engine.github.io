@@ -2,5 +2,12 @@ User-agent: *
 Allow: /
 Disallow: /go
 Disallow: /watch/
+Disallow: /work/t/
+Disallow: /work/track/
+Disallow: /work/return
+Disallow: /work/demo
+Disallow: /work/backend/api/
+Disallow: /work/api/
 
 Sitemap: https://neroengine.com/sitemap.xml
+Sitemap: https://neroengine.com/work/sitemap.xml
